@@ -1,0 +1,6 @@
+## Week 1: Build a Verifiable, Sandboxed Execution Loop
+- Goal: Ship a Sandboxed AI Agent Runner (a Dockerized Python/FastAPI service that runs an AI-generated patch or script in an isolated, read-only container with network egress disabled and automated test validation before output is accepted).
+
+Daily 15-Minute Actions:
+
+Day 1: Write down the threat model for an AI agent running code in a finance/insurance environment (top 5 blast-radius risks).
