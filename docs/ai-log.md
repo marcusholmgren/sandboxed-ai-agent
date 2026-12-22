@@ -4,3 +4,7 @@
 Daily 15-Minute Actions:
 
 Day 1: Write down the threat model for an AI agent running code in a finance/insurance environment (top 5 blast-radius risks).
+
+Day 2: Create a minimal Dockerfile with a non-root user and drop all Linux capabilities (--cap-drop=ALL).
+
+Day 3: Configure Docker runtime limits (CPU, memory, read-only root filesystem, --network=none).
