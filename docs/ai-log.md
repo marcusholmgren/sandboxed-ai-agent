@@ -10,3 +10,5 @@ Day 2: Create a minimal Dockerfile with a non-root user and drop all Linux capab
 Day 3: Configure Docker runtime limits (CPU, memory, read-only root filesystem, --network=none).
 
 Day 4: Write a small Python harness using the Apple Container to spin up the container, run a script, and enforce a 10-second timeout.
+
+Day 5: Add a deterministic unit-test gate inside the harness that rejects any output failing assertions.

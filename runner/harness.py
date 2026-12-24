@@ -11,6 +11,9 @@ import time
 import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any, Callable, Sequence
+
+_UNSET: Any = object()
 
 
 @dataclass
@@ -21,6 +24,154 @@ class RunResult:
     stderr: str
     timed_out: bool
     duration_ms: int
+
+
+@dataclass
+class GateCheck:
+    name: str
+    passed: bool
+    detail: str = ""
+
+
+@dataclass
+class GateResult:
+    accepted: bool
+    checks: list[GateCheck]
+    reason: str = ""
+
+
+@dataclass
+class VerifiedRunResult:
+    run: RunResult
+    gate: GateResult
+
+
+AssertionFn = Callable[[RunResult], Any]
+
+
+def evaluate_gate(
+    result: RunResult,
+    assertions: Sequence[AssertionFn] | None = None,
+    *,
+    expect_exit_code: int = 0,
+    expect_stdout: str | None = None,
+    expect_stdout_contains: Sequence[str] = (),
+    expect_json: Any = _UNSET,
+) -> GateResult:
+    """Deterministically validate a sandbox RunResult on the host before acceptance."""
+    checks: list[GateCheck] = []
+
+    checks.append(
+        GateCheck(
+            name="not_timed_out",
+            passed=not result.timed_out,
+            detail="execution timed out" if result.timed_out else "completed within timeout",
+        )
+    )
+
+    exit_ok = result.exit_code == expect_exit_code
+    checks.append(
+        GateCheck(
+            name="exit_code",
+            passed=exit_ok,
+            detail=f"expected {expect_exit_code}, got {result.exit_code}",
+        )
+    )
+
+    if expect_stdout is not None:
+        actual = result.stdout.rstrip("\n")
+        expected = expect_stdout.rstrip("\n")
+        checks.append(
+            GateCheck(
+                name="expect_stdout",
+                passed=actual == expected,
+                detail=f"expected {expected!r}, got {actual!r}",
+            )
+        )
+
+    for idx, needle in enumerate(expect_stdout_contains):
+        checks.append(
+            GateCheck(
+                name=f"expect_contains[{idx}]",
+                passed=needle in result.stdout,
+                detail=f"missing substring {needle!r}" if needle not in result.stdout else f"found {needle!r}",
+            )
+        )
+
+    if expect_json is not _UNSET:
+        try:
+            parsed = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            checks.append(
+                GateCheck(
+                    name="expect_json",
+                    passed=False,
+                    detail=f"invalid JSON output: {exc.msg}",
+                )
+            )
+        else:
+            json_ok = parsed == expect_json
+            checks.append(
+                GateCheck(
+                    name="expect_json",
+                    passed=json_ok,
+                    detail=f"expected {expect_json!r}, got {parsed!r}",
+                )
+            )
+
+    for idx, fn in enumerate(assertions or ()):
+        name = getattr(fn, "__name__", f"assertion[{idx}]")
+        try:
+            outcome = fn(result)
+        except AssertionError as exc:
+            checks.append(GateCheck(name=name, passed=False, detail=str(exc) or "assertion failed"))
+        except Exception as exc:  # noqa: BLE001
+            checks.append(GateCheck(name=name, passed=False, detail=f"{type(exc).__name__}: {exc}"))
+        else:
+            if isinstance(outcome, tuple) and len(outcome) == 2:
+                passed, detail = bool(outcome[0]), str(outcome[1])
+            elif outcome is None:
+                passed, detail = True, "ok"
+            else:
+                passed, detail = bool(outcome), "ok" if outcome else "returned False"
+            checks.append(GateCheck(name=name, passed=passed, detail=detail))
+
+    failed = [c.name for c in checks if not c.passed]
+    accepted = len(failed) == 0
+    reason = "" if accepted else f"rejected due to failed checks: {', '.join(failed)}"
+    return GateResult(accepted=accepted, checks=checks, reason=reason)
+
+
+def run_and_verify(
+    script: str,
+    assertions: Sequence[AssertionFn] | None = None,
+    *,
+    image: str = "sandbox-agent:day2",
+    cpus: int = 1,
+    memory: str = "256M",
+    timeout_seconds: float = 10.0,
+    expect_exit_code: int = 0,
+    expect_stdout: str | None = None,
+    expect_stdout_contains: Sequence[str] = (),
+    expect_json: Any = _UNSET,
+) -> VerifiedRunResult:
+    """Execute script in the sandbox and run the host-side assertion gate."""
+    run = run_script(
+        script,
+        image=image,
+        cpus=cpus,
+        memory=memory,
+        timeout_seconds=timeout_seconds,
+    )
+    gate = evaluate_gate(
+        run,
+        assertions=assertions,
+        expect_exit_code=expect_exit_code,
+        expect_stdout=expect_stdout,
+        expect_stdout_contains=expect_stdout_contains,
+        expect_json=expect_json,
+    )
+    return VerifiedRunResult(run=run, gate=gate)
 
 
 def _cleanup_container(name: str) -> None:
@@ -128,18 +279,51 @@ def main() -> int:
         default=10.0,
         help="Execution timeout in seconds (default: 10)",
     )
+    parser.add_argument(
+        "--expect-exit-code",
+        type=int,
+        default=0,
+        help="Expected container exit code for the gate (default: 0)",
+    )
+    parser.add_argument(
+        "--expect-stdout",
+        default=None,
+        help="Expected exact stdout (trailing newline ignored)",
+    )
+    parser.add_argument(
+        "--expect-contains",
+        action="append",
+        default=[],
+        help="Substring that must appear in stdout (repeatable)",
+    )
+    parser.add_argument(
+        "--expect-json",
+        default=None,
+        help="Expected JSON value printed to stdout",
+    )
     args = parser.parse_args()
 
+    expect_json: Any = _UNSET
+    if args.expect_json is not None:
+        try:
+            expect_json = json.loads(args.expect_json)
+        except json.JSONDecodeError as exc:
+            parser.error(f"--expect-json is not valid JSON: {exc.msg}")
+
     script = args.code if args.code is not None else args.script_path.read_text("utf-8")
-    result = run_script(
+    verified = run_and_verify(
         script,
         image=args.image,
         cpus=args.cpus,
         memory=args.memory,
         timeout_seconds=args.timeout,
+        expect_exit_code=args.expect_exit_code,
+        expect_stdout=args.expect_stdout,
+        expect_stdout_contains=args.expect_contains,
+        expect_json=expect_json,
     )
-    print(json.dumps(asdict(result), indent=2))
-    return result.exit_code
+    print(json.dumps(asdict(verified), indent=2))
+    return 0 if verified.gate.accepted else 1
 
 
 if __name__ == "__main__":

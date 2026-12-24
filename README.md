@@ -32,3 +32,12 @@ Run a Python file with a custom timeout
 ```bash
 uv run runner/harness.py path/to/script.py --timeout 5
 ```
+
+
+## Tests
+
+8 unittest cases covering valid output, timeout, wrong exit code, mismatched stdout, missing substring, invalid JSON, mismatched JSON, and custom assertion failures.
+
+```bash
+uv run -m unittest discover -s tests -v
+```
