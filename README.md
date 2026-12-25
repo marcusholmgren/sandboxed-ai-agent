@@ -41,3 +41,8 @@ uv run runner/harness.py path/to/script.py --timeout 5
 ```bash
 uv run -m unittest discover -s tests -v
 ```
+
+`test-payloads.py` with the 3 malicious/broken mock payloads (infinite_loop, attempted_file_write, attempted_outbound_http),
+```bash
+python3 scripts/test-payloads.py
+```
