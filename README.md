@@ -107,6 +107,18 @@ uv run scripts/test-payloads.py
 | `attempted_file_write` | Blocked (`Errno 30: Read-only file system`), rejected by gate |
 | `attempted_outbound_http` | Blocked (`URLError: Temporary failure in name resolution`), rejected by gate |
 
+
+
+## Ollama
+
+Ollama with Gemma4 model
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434/v1 uv run -m router.triage \
+  --model ollama:gemma4:latest \
+  --alert "def get_claim(conn, claim_id): return conn.execute(f\"SELECT * FROM claims WHERE id = '{claim_id}'\").fetchall()"
+  ```
+
 ## Platform Notes (Apple `container` 1.7.1)
 
 - Run `container system start` before invoking the harness after a reboot.

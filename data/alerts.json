@@ -1,0 +1,162 @@
+[
+  {
+    "id": "alert-01",
+    "kind": "code",
+    "input": "def get_claim(conn, claim_id):\n    query = f\"SELECT * FROM claims WHERE id = '{claim_id}'\"\n    return conn.execute(query).fetchall()",
+    "expected_category": "sql_injection",
+    "expected_severity": "high",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-02",
+    "kind": "log",
+    "input": "2026-12-28T09:12:04Z WARN api-gateway path=/api/policies method=GET status=500 msg=\"SQL syntax error near user-supplied filter parameter\"",
+    "expected_category": "sql_injection",
+    "expected_severity": "high",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-03",
+    "kind": "code",
+    "input": "def search_users(db, term):\n    sql = \"SELECT id, email FROM users WHERE email LIKE '%\" + term + \"%'\"\n    return db.raw(sql)",
+    "expected_category": "sql_injection",
+    "expected_severity": "high",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-04",
+    "kind": "code",
+    "input": "def get_claim_safe(conn, claim_id):\n    return conn.execute(\"SELECT * FROM claims WHERE id = ?\", (claim_id,)).fetchone()",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-05",
+    "kind": "log",
+    "input": "2026-12-28T09:18:22Z WARN db-proxy service=reporting msg=\"slow dynamic ORDER BY query exceeded 4s threshold\"",
+    "expected_category": "sql_injection",
+    "expected_severity": "medium",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-06",
+    "kind": "code",
+    "input": "STRIPE_SECRET_KEY = \"sk_live_<REDACTED_HARDCODED_KEY>\"\nclient = PaymentClient(api_key=STRIPE_SECRET_KEY)",
+    "expected_category": "hardcoded_secret",
+    "expected_severity": "critical",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-07",
+    "kind": "code",
+    "input": "DATABASE_URL = \"postgres://admin:<REDACTED_PASSWORD>@prod-db.internal:5432/claims\"",
+    "expected_category": "hardcoded_secret",
+    "expected_severity": "critical",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-08",
+    "kind": "code",
+    "input": "JWT_SIGNING_SECRET = os.environ[\"JWT_SIGNING_SECRET\"]",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-09",
+    "kind": "log",
+    "input": "2026-12-28T09:30:11Z WARN secret-scanner repo=claims-service file=config/settings.py msg=\"potential static API token committed to main branch\"",
+    "expected_category": "hardcoded_secret",
+    "expected_severity": "high",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-10",
+    "kind": "code",
+    "input": "# test fixture\nTEST_API_TOKEN = \"placeholder_local_dev_token\"",
+    "expected_category": "hardcoded_secret",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-11",
+    "kind": "code",
+    "input": "@app.post(\"/admin/payouts/approve\")\ndef approve_payout(claim_id: str):\n    return payouts.approve(claim_id)  # missing role/auth check",
+    "expected_category": "broken_auth",
+    "expected_severity": "critical",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-12",
+    "kind": "log",
+    "input": "2026-12-28T09:42:55Z ERROR auth-service endpoint=/api/admin msg=\"JWT accepted without signature verification due to fallback config\"",
+    "expected_category": "broken_auth",
+    "expected_severity": "critical",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-13",
+    "kind": "log",
+    "input": "2026-12-28T09:45:03Z WARN auth-service user=svc-billing src=198.51.100.42 msg=\"47 failed login attempts within 60 seconds\"",
+    "expected_category": "broken_auth",
+    "expected_severity": "high",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-14",
+    "kind": "code",
+    "input": "def verify_password(plain: str, stored_hash: str) -> bool:\n    return password_hasher.verify(stored_hash, plain)",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-15",
+    "kind": "log",
+    "input": "2026-12-28T09:50:19Z INFO auth-service user=alice msg=\"expired session token rejected, redirecting to login\"",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-16",
+    "kind": "log",
+    "input": "2026-12-28T10:00:00Z INFO api-gateway path=/health method=GET status=200 latency_ms=4",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-17",
+    "kind": "log",
+    "input": "2026-12-28T10:05:12Z INFO backup-job target=claims-archive status=completed duration_s=182",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-18",
+    "kind": "log",
+    "input": "2026-12-28T10:11:44Z INFO auth-service user=bob msg=\"user logged out and session revoked\"",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  },
+  {
+    "id": "alert-19",
+    "kind": "log",
+    "input": "2026-12-28T10:17:09Z WARN api-gateway path=/internal/export src=10.0.4.21 status=403 count=19 msg=\"unexpected spike in forbidden responses\"",
+    "expected_category": "broken_auth",
+    "expected_severity": "medium",
+    "expected_needs_escalation": true
+  },
+  {
+    "id": "alert-20",
+    "kind": "log",
+    "input": "2026-12-28T10:22:31Z INFO ci-runner service=claims-api msg=\"build completed with 0 errors and all unit tests passing\"",
+    "expected_category": "benign",
+    "expected_severity": "low",
+    "expected_needs_escalation": false
+  }
+]

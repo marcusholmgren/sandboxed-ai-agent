@@ -16,3 +16,11 @@ Day 5: Add a deterministic unit-test gate inside the harness that rejects any ou
 Day 6: Test it against 3 malicious/broken mock payloads (infinite loop, attempted file write, attempted outbound HTTP call).
 
 Day 7: Push the repo to GitHub with a 1-page architecture README explaining how it enforces verification by design.
+
+## Week 2: Model-Agnostic Routing & Cost-to-Outcome Benchmarking
+
+Day 8: Set up LiteLLM (or a thin OpenAI-compatible router interface) in Python to decouple your code from any single vendor.
+
+Day 9: Pull or spin up a small open-weight model locally via Ollama (e.g., a 3B–8B parameter model) for zero-token-margin triage.
+
+Day 10: Gather 20 synthetic security log entries or vulnerable code snippets (SQL injection, hardcoded secret, broken auth).

@@ -1,0 +1,12 @@
+[project]
+name = "sandboxed-ai-agent"
+version = "0.1.0"
+description = "Sandboxed AI agent runner and multi-model cyber/code triage router."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic-ai>=0.1.0",
+]
+
+[dependency-groups]
+dev = []
