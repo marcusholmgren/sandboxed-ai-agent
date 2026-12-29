@@ -24,3 +24,5 @@ Day 8: Set up LiteLLM (or a thin OpenAI-compatible router interface) in Python t
 Day 9: Pull or spin up a small open-weight model locally via Ollama (e.g., a 3B–8B parameter model) for zero-token-margin triage.
 
 Day 10: Gather 20 synthetic security log entries or vulnerable code snippets (SQL injection, hardcoded secret, broken auth).
+
+Day 11: Write the routing rule: small model scores confidence/severity; only items above a threshold escalate to a frontier API.
