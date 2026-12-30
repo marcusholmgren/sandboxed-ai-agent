@@ -7,12 +7,14 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Literal
 
 from pydantic_ai.models import Model
 
-from router.triage import AlertTriage, build_triage_agent
+from router.metrics import CallMetrics, ModelPricing
+from router.triage import AlertTriage, model_label, triage_alert_with_metrics
 
 Severity = Literal["low", "medium", "high", "critical"]
 
@@ -42,6 +44,10 @@ class RoutingDecision:
     reason: str
     initial_triage: AlertTriage
     final_triage: AlertTriage
+    calls: list[CallMetrics] = field(default_factory=list)
+    total_cost_usd: float = 0.0
+    total_latency_ms: float = 0.0
+    total_tokens: int = 0
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -52,13 +58,11 @@ class RoutingDecision:
             "reason": self.reason,
             "initial_triage": self.initial_triage.model_dump(),
             "final_triage": self.final_triage.model_dump(),
+            "calls": [c.to_dict() for c in self.calls],
+            "total_cost_usd": self.total_cost_usd,
+            "total_latency_ms": self.total_latency_ms,
+            "total_tokens": self.total_tokens,
         }
-
-
-def _model_label(model: Model | str) -> str:
-    if isinstance(model, str):
-        return model
-    return getattr(model, "model_name", type(model).__name__)
 
 
 def should_escalate(
@@ -93,13 +97,22 @@ def route_alert(
     small_model: Model | str,
     frontier_model: Model | str,
     policy: RoutingPolicy | None = None,
+    pricing_map: dict[str, ModelPricing] | None = None,
+    log_path: Path | str | None = None,
 ) -> RoutingDecision:
     """Triage with `small_model` and escalate to `frontier_model` only if above threshold."""
     active_policy = policy or RoutingPolicy()
-    small_label = _model_label(small_model)
-    frontier_label = _model_label(frontier_model)
+    prices = pricing_map or {}
+    small_label = model_label(small_model)
+    frontier_label = model_label(frontier_model)
 
-    initial_triage = build_triage_agent(small_model).run_sync(alert).output
+    initial_triage, initial_metrics = triage_alert_with_metrics(
+        alert,
+        model=small_model,
+        pricing=prices.get(small_label),
+        log_path=log_path,
+    )
+    calls = [initial_metrics]
     escalate, reason = should_escalate(initial_triage, active_policy)
 
     if not escalate:
@@ -111,9 +124,19 @@ def route_alert(
             reason=reason,
             initial_triage=initial_triage,
             final_triage=initial_triage,
+            calls=calls,
+            total_cost_usd=round(sum(c.cost_usd for c in calls), 8),
+            total_latency_ms=round(sum(c.latency_ms for c in calls), 2),
+            total_tokens=sum(c.total_tokens for c in calls),
         )
 
-    final_triage = build_triage_agent(frontier_model).run_sync(alert).output
+    final_triage, final_metrics = triage_alert_with_metrics(
+        alert,
+        model=frontier_model,
+        pricing=prices.get(frontier_label),
+        log_path=log_path,
+    )
+    calls.append(final_metrics)
     return RoutingDecision(
         alert=alert,
         initial_model=small_label,
@@ -122,6 +145,10 @@ def route_alert(
         reason=reason,
         initial_triage=initial_triage,
         final_triage=final_triage,
+        calls=calls,
+        total_cost_usd=round(sum(c.cost_usd for c in calls), 8),
+        total_latency_ms=round(sum(c.latency_ms for c in calls), 2),
+        total_tokens=sum(c.total_tokens for c in calls),
     )
 
 
@@ -151,6 +178,11 @@ def main() -> int:
         default=0.75,
         help="Escalate when small-model confidence is below this value (default: 0.75)",
     )
+    parser.add_argument(
+        "--log-file",
+        default=None,
+        help="Optional JSONL file to append call metrics (or set TRIAGE_METRICS_LOG)",
+    )
     parser.add_argument("--alert", required=True, help="Alert text to route")
     args = parser.parse_args()
 
@@ -163,6 +195,7 @@ def main() -> int:
         small_model=args.small_model,
         frontier_model=args.frontier_model,
         policy=policy,
+        log_path=args.log_file,
     )
     print(json.dumps(decision.to_dict(), indent=2))
     return 0
