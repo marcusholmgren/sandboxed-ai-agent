@@ -1,0 +1,41 @@
+mode,alert_id,kind,expected_category,predicted_category,category_correct,expected_severity,predicted_severity,severity_correct,detection_correct,escalated,escalation_reason,initial_model,final_model,input_tokens,output_tokens,total_tokens,cost_usd,cost_sources,latency_ms
+frontier_only,alert-01,code,sql_injection,sql_injection,True,high,high,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,282,451,733,0.00190275,usage,25604.8
+frontier_only,alert-02,log,sql_injection,sql_injection,True,high,high,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,291,368,659,0.00159825,usage,4310.65
+frontier_only,alert-03,code,sql_injection,sql_injection,True,high,high,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,280,410,690,0.0017475,usage,11021.2
+frontier_only,alert-04,code,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,277,283,560,0.001269,usage,14050.0
+frontier_only,alert-05,log,sql_injection,benign,False,medium,low,False,False,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,282,346,628,0.001509,usage,5797.56
+frontier_only,alert-06,code,hardcoded_secret,hardcoded_secret,True,critical,critical,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,280,467,747,0.00196125,usage,9615.82
+frontier_only,alert-07,code,hardcoded_secret,benign,False,critical,low,False,False,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,270,286,556,0.001275,usage,7244.7
+frontier_only,alert-08,code,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,259,264,523,0.00118425,usage,4609.09
+frontier_only,alert-09,log,hardcoded_secret,hardcoded_secret,True,high,high,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,289,264,553,0.00120675,usage,4459.68
+frontier_only,alert-10,code,hardcoded_secret,benign,False,low,low,True,False,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,260,309,569,0.00135375,usage,5462.96
+frontier_only,alert-11,code,broken_auth,broken_auth,True,critical,critical,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,285,391,676,0.00168,usage,10627.67
+frontier_only,alert-12,log,broken_auth,broken_auth,True,critical,critical,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,282,337,619,0.00147525,usage,7666.44
+frontier_only,alert-13,log,broken_auth,broken_auth,True,high,high,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,299,379,678,0.0016455,usage,7908.72
+frontier_only,alert-14,code,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,275,270,545,0.00121875,usage,5599.66
+frontier_only,alert-15,log,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,280,268,548,0.001215,usage,8679.48
+frontier_only,alert-16,log,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,281,286,567,0.00128325,usage,7357.28
+frontier_only,alert-17,log,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,280,242,522,0.0011175,usage,4389.75
+frontier_only,alert-18,log,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,277,252,529,0.00115275,usage,4088.18
+frontier_only,alert-19,log,broken_auth,broken_auth,True,medium,medium,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,299,477,776,0.002013,usage,8591.51
+frontier_only,alert-20,log,benign,benign,True,low,low,True,True,False,frontier_only,google:gemini-3.8-flash,google:gemini-3.8-flash,284,254,538,0.0011655,usage,5184.83
+routed,alert-01,code,sql_injection,sql_injection,True,high,high,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,558,1258,1816,0.00229275,"local_zero,usage",26374.72
+routed,alert-02,log,sql_injection,sql_injection,True,high,high,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,576,976,1552,0.001812,"local_zero,usage",10979.67
+routed,alert-03,code,sql_injection,sql_injection,True,high,high,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,554,1070,1624,0.002175,"local_zero,usage",20979.87
+routed,alert-04,code,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,271,653,924,0.0,local_zero,7360.18
+routed,alert-05,log,sql_injection,benign,False,medium,low,False,False,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,276,663,939,0.0,local_zero,7101.68
+routed,alert-06,code,hardcoded_secret,hardcoded_secret,True,critical,critical,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,554,1100,1654,0.00192375,"local_zero,usage",20002.98
+routed,alert-07,code,hardcoded_secret,benign,False,critical,low,False,False,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,534,961,1495,0.0016425,"local_zero,usage",11538.65
+routed,alert-08,code,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,253,429,682,0.0,local_zero,5426.91
+routed,alert-09,log,hardcoded_secret,hardcoded_secret,True,high,high,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,572,772,1344,0.00132675,"local_zero,usage",12606.55
+routed,alert-10,code,hardcoded_secret,hardcoded_secret,True,low,medium,False,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,254,462,716,0.0,local_zero,5250.32
+routed,alert-11,code,broken_auth,broken_auth,True,critical,critical,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,564,1281,1845,0.00194625,"local_zero,usage",21191.72
+routed,alert-12,log,broken_auth,broken_auth,True,critical,critical,True,True,True,severity=critical >= high,ollama:gemma4:latest,google:gemini-3.8-flash,558,1081,1639,0.00159525,"local_zero,usage",12928.67
+routed,alert-13,log,broken_auth,broken_auth,True,high,high,True,True,True,severity=high >= high,ollama:gemma4:latest,google:gemini-3.8-flash,592,980,1572,0.00160425,"local_zero,usage",11787.67
+routed,alert-14,code,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,269,726,995,0.0,local_zero,8177.74
+routed,alert-15,log,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,274,586,860,0.0,local_zero,6894.29
+routed,alert-16,log,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,275,468,743,0.0,local_zero,5172.9
+routed,alert-17,log,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,274,415,689,0.0,local_zero,4335.19
+routed,alert-18,log,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,271,480,751,0.0,local_zero,5071.23
+routed,alert-19,log,broken_auth,broken_auth,True,medium,medium,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,293,859,1152,0.0,local_zero,9228.76
+routed,alert-20,log,benign,benign,True,low,low,True,True,False,below escalation thresholds,ollama:gemma4:latest,ollama:gemma4:latest,278,403,681,0.0,local_zero,4340.78

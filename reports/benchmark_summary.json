@@ -1,0 +1,41 @@
+{
+  "small_model": "ollama:gemma4:latest",
+  "frontier_model": "google:gemini-3.8-flash",
+  "policy": {
+    "min_escalation_severity": "high",
+    "min_confidence": 0.75
+  },
+  "frontier_only": {
+    "mode": "frontier_only",
+    "alerts": 20,
+    "escalated_count": 0,
+    "escalation_rate_pct": 0.0,
+    "frontier_calls": 20,
+    "category_accuracy_pct": 85.0,
+    "severity_accuracy_pct": 90.0,
+    "detection_accuracy_pct": 85.0,
+    "total_tokens": 12216,
+    "total_cost_usd": 0.028974,
+    "avg_cost_usd": 0.0014487,
+    "total_latency_ms": 162269.98,
+    "avg_latency_ms": 8113.5
+  },
+  "routed": {
+    "mode": "routed",
+    "alerts": 20,
+    "escalated_count": 9,
+    "escalation_rate_pct": 45.0,
+    "frontier_calls": 9,
+    "category_accuracy_pct": 90.0,
+    "severity_accuracy_pct": 85.0,
+    "detection_accuracy_pct": 90.0,
+    "total_tokens": 23673,
+    "total_cost_usd": 0.0163185,
+    "avg_cost_usd": 0.00081593,
+    "total_latency_ms": 216750.48,
+    "avg_latency_ms": 10837.52
+  },
+  "cost_savings_pct": 43.7,
+  "csv_path": "reports/benchmark_results.csv",
+  "metrics_log_path": "logs/benchmark_metrics.jsonl"
+}
